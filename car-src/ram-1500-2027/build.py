@@ -662,15 +662,28 @@ for name, z in (('handle_front', -14.9), ('handle_rear', -25.2)):
     panel(name + '_cup', sheet(lower, pocket, 'x', 9, 12, paint, -.2, .08), twin=True)
     panel(name, tube('tool', [(w - .28, 12.02, z + 1.12), (w + .02, 12.0, z + .95), (w + .1, 12.0, z), (w + .02, 12.02, z - .85), (w - .28, 12.02, z - 1.08)], .1, paint, ry=.19, sides=14), twin=True)
 
-# Black Power-Fold Power-Telescoping Trailer-Tow Mirrors (dual arm + larger rectangular head + lower convex glass)
-tow_arms = [tube('tool', [(9.25, 14.3, -7.45), (10.55, 14.4, -7.8)], .18, gloss_black, sides=14),
-            tube('tool', [(9.25, 15.2, -7.45), (10.55, 15.3, -7.8)], .18, gloss_black, sides=14)]
-tow_head = box((10.5, 13.7, -8.95), (13.15, 16.05, -7.45), gloss_black)
-tow_base = prism(round_off([(-7.75, 13.2), (-6.75, 13.2), (-6.75, 14.1), (-7.7, 15.2)], .2), 'x', 9.0, 9.55, gloss_black)
-panel('mirror', *tow_arms, tow_head, tow_base, twin=True)
+# Sculpted Black Power-Fold Power-Telescoping Trailer-Tow Mirrors (lofted aerodynamic housing + dual telescoping arms + amber signal)
+tow_arms = [
+    tube('tool', [(9.12, 14.12, -7.25), (9.85, 14.18, -7.55), (10.75, 14.22, -7.85)], [.22, .18, .16], gloss_black, ry=[.16, .13, .12], sides=16),
+    tube('tool', [(9.05, 15.02, -7.25), (9.85, 15.08, -7.55), (10.75, 15.10, -7.85)], [.20, .16, .15], gloss_black, ry=[.14, .12, .11], sides=16),
+]
+tow_profile = round_off([(10.65, 13.78), (12.88, 13.72), (13.05, 15.88), (10.72, 15.96)], .34, 6)
+tow_head = loft('tool', [
+    [(x, y, -8.86) for x, y in tow_profile],
+    [(x, y, -8.70) for x, y in tow_profile],
+    [(10.68 + (x - 10.68) * .96, 14.85 + (y - 14.85) * .95, -7.95) for x, y in tow_profile],
+    [(10.78 + (x - 10.78) * .82, 14.85 + (y - 14.85) * .84, -7.42) for x, y in tow_profile],
+    [(11.15 + (x - 11.15) * .55, 14.85 + (y - 14.85) * .58, -7.15) for x, y in tow_profile],
+], gloss_black)
+tow_signal = loft('tool', [
+    [(x, y, -7.55) for x, y in round_off([(12.55, 14.48), (12.92, 14.48), (12.92, 14.72), (12.55, 14.72)], .06, 3)],
+    [(x, y, -7.28) for x, y in round_off([(12.40, 14.52), (12.76, 14.52), (12.76, 14.68), (12.40, 14.68)], .05, 3)],
+], amber)
+tow_base = prism(round_off([(-7.75, 13.15), (-6.72, 13.15), (-6.72, 14.15), (-7.65, 15.25)], .22), 'x', 8.95, 9.48, gloss_black)
+panel('mirror', *tow_arms, tow_head, tow_signal, tow_base, twin=True)
 panel('mirror_glass',
-      prism(round_off([(10.65, 14.55), (13.0, 14.55), (13.0, 15.92), (10.65, 15.92)], .15), 'z', -9.05, -8.92, chrome),
-      prism(round_off([(10.65, 13.82), (13.0, 13.82), (13.0, 14.42), (10.65, 14.42)], .12), 'z', -9.05, -8.92, chrome), twin=True)
+      prism(round_off([(10.82, 14.56), (12.82, 14.54), (12.88, 15.78), (10.86, 15.82)], .18), 'z', -8.90, -8.82, chrome),
+      prism(round_off([(10.82, 13.92), (12.78, 13.90), (12.82, 14.44), (10.84, 14.46)], .14), 'z', -8.90, -8.82, chrome), twin=True)
 
 panel('antenna', loft('tool', [[(w * math.cos(a), y, zc + d * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 24, endpoint=False)] for w, d, y, zc in ((.34, 1.0, 19.1, -25.3), (.3, .95, 19.3, -25.35), (.16, .7, 19.5, -25.55), (.05, .3, 19.75, -25.95))], paint))
 lamp_ = lambda x0, x1, y0, y1, r, mat, g, t: sheet(cab, round_off([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], r), 'z', -31, -26, mat, g, t)

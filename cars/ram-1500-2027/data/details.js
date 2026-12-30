@@ -103,4 +103,10 @@ export default {
   jackAccessCover: { does: 'Plastic cover on the outer side of the front passenger seat concealing the jack, tools, and fuel funnel.' },
   emergencyFunnel: { does: 'Factory capless refueling funnel required to open both filler flappers when using a gas can.' },
   seatRear: { does: 'Heated and ventilated 60/40 split reclining rear seat.' },
+  steeringRack: { does: 'The electric steering gear moves the front knuckles through the tie rods.' },
+  brakeHydraulics: { does: 'The booster assists pedal effort. The master cylinder supplies brake pressure.' },
+  brakeLines: { does: 'Hard lines connect the ABS hydraulic unit to the master cylinder and each corner.' },
+  fuelFiller: { does: 'Links the capless filler neck to the fuel tank.' },
+  bodyMounts: { does: 'Cushions isolate the cab from the frame. Cross sills support the box.' },
+  rearAxleHousing: { does: 'Carries the rear differential and axle shafts.' },
 };

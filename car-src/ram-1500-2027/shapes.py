@@ -16,19 +16,20 @@ at = m.at
 # Published dimensions for 2027 Ram 1500 Limited Crew Cab 6'4" Box 4x4 (app units: 1 = 10 cm)
 # Length: 241.8 in (614.2 cm), Wheelbase: 153.5 in (389.9 cm), Width w/o mirrors: 82.1 in (208.5 cm), Height: 77.5 in (196.9 cm)
 LENGTH, BASE = 61.42, 38.99
+DZ = -(BASE - 36.70)                                         # -2.29 rearward stretch from 5'7" box (144.5 in -> 153.5 in WB)
 RIM = 22 * 2.54 / 20                                         # 22 x 9.0 in Night Edition wheels (2.794)
 TIRE_W = 2.85                                                # 285/45R22XL Falken BSW All-Terrain
 TIRE = RIM + TIRE_W * .45                                    # 4.0765 (40.77 cm radius)
 TRACK = (17.40, 17.30)                                       # 68.5 in front, 68.1 in rear
 HUB = [t / 2 + TIRE_W / 2 - .95 for t in TRACK]
 
-# Materials: Serrano-Green Metallic + Night Edition gloss black accents
+# Materials: Serrano-Green Metallic + Night Edition gloss black accents + Limited Black/Ebony Red interior
 paint = m.material('paint_serrano_green', (.018, .085, .036), .55, .20)
 gloss_black = m.material('night_black', (.015, .015, .018), .40, .16)
 black = m.material('trim', (.022, .022, .024), 0, .62)
 dark = m.material('gap', (.012, .012, .012), 0, .95)
-ebony_leather = m.material('ebony_leather', (.03, .025, .028), 0, .55)
-ebony_red = m.material('ebony_red', (.22, .025, .03), 0, .5)
+ebony_leather = m.material('ebony_leather', (.032, .028, .03), 0, .55)
+ebony_red = m.material('ebony_red', (.22, .028, .032), 0, .52)
 
 
 def clear(name, color, alpha, rough=.05):
@@ -42,16 +43,18 @@ glass = clear('glass', (.03, .04, .045), .42)
 privacy = clear('glass_dark', (.012, .015, .016), .80)
 lens = clear('lens', (.82, .86, .90), .07)
 chrome = m.material('chrome', (.72, .73, .75), .95, .15)
+lamp = m.material('reflector', (.82, .84, .86), .98, .06)
 led_white = m.material('led_white', (.92, .95, 1.0), .2, .1)
 red = m.material('lamp_red', (.48, .01, .015), .1, .18)
 amber = m.material('lamp_amber', (.85, .3, .02), .1, .25)
+blue = m.material('marks_blue', (.05, .3, .75), 0, .4)
 steel = m.material('steel', (.32, .33, .35), .8, .45)
 cast = m.material('cast', (.52, .53, .55), .7, .48)
 aluminum = m.material('aluminum', (.65, .67, .70), .85, .32)
 frame_black = m.material('frame_black', (.045, .045, .05), .3, .55)
 skid_steel = m.material('skid_steel', (.16, .17, .18), .65, .52)
 rubber = m.material('rubber', (.03, .03, .03), 0, .85)
-air_bag_rubber = m.material('air_bag_rubber', (.035, .038, .042), .05, .75)
+air_bag_rubber = m.material('air_bag_rubber', (.038, .04, .044), .05, .72)
 rust = m.material('exhaust', (.32, .24, .18), .55, .58)
 zinc = m.material('zinc', (.6, .6, .56), .85, .35)
 plug_black = m.material('plug', (.035, .035, .038), 0, .5)
@@ -72,8 +75,8 @@ def loft(name, rings, mat):
 
 
 def prism(points, axis, lo, hi, mat=dark):
-    put = {'x': lambda a, b, c: (c, b, a), 'y': lambda a, b, c: (a, c, b), 'z': lambda a, b, c: (a, b, c)}[axis]
-    return loft('tool', [[put(a, b, c) for a, b in points] for c in (lo, hi)], mat)
+    put_ = {'x': lambda a, b, c: (c, b, a), 'y': lambda a, b, c: (a, c, b), 'z': lambda a, b, c: (a, b, c)}[axis]
+    return loft('tool', [[put_(a, b, c) for a, b in points] for c in (lo, hi)], mat)
 
 
 def round_off(points, r, steps=5):
@@ -203,6 +206,23 @@ def brick(p, out, up, w, h, length, mat, taper=1.0):
     return loft('tool', [[tuple(V(*p) + d * k + a * x * w * q / 2 + u * y * h * q / 2) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for k, q in ((0, 1), (length, taper))], mat)
 
 
+def plug(p, out, up=(0, 1, 0), w=.17, h=.13, length=.26, mat=None):
+    d, k = V(*out) / np.linalg.norm(V(*out)), mat or plug_black
+    u = V(*up) - d * (V(*up) @ d)
+    u = u / np.linalg.norm(u)
+    q = V(*p)
+    return [brick(q, d, u, w * 1.18, h * 1.25, length * .3, k), brick(q + d * length * .3, d, u, w, h, length * .6, k, .94), brick(q + d * length * .22 + u * h * .62, d, u, w * .4, h * .22, length * .5, plug_grey),
+            tube('tool', [q + d * length * .9, q + d * length * 1.35], min(w, h) * .36, plug_black, sides=10)]
+
+
+def clamp(p, d, r):
+    p, d = V(*p), V(*d) / np.linalg.norm(V(*d))
+    s = np.cross(d, V(0, 1, 0) if abs(d[1]) < .9 else V(0, 0, 1))
+    s = s / np.linalg.norm(s)
+    u = np.cross(s, d)
+    return [rod(p - d * .055, p + d * .055, r, zinc, 28)] + [brick(p + u * (r - .02) + s * k * .05 + d * k * .02, u, d, .025, .07, .11, zinc) for k in (-1, 1)]
+
+
 def triangles(o):
     b = bmesh.new()
     b.from_mesh(o.data)
@@ -326,14 +346,13 @@ def sweep(section, y, z, a0, a1, mat, steps=14):
     return loft('tool', [[(x, y + q * math.sin(a), z + q * math.cos(a)) for q, x in section] for a in np.radians(np.linspace(a0, a1, steps))], mat)
 
 
+def around(y, z, r, deg, x):
+    return x, y + r * math.sin(math.radians(deg)), z + r * math.cos(math.radians(deg))
+
+
 def bolt(at_, out, size=.1, length=.5, mat=None):
     p, d = V(*at_), V(*out) / np.linalg.norm(out)
     return [tube('tool', [p, p + d * size * 1.1], size * 1.15, mat or zinc, sides=6), rod(p - d * length, p, size * .62, mat or zinc, 12)]
-
-
-def nut(at_, out, size=.1, thick=.13, stud=.12):
-    p, d = V(*at_), V(*out) / np.linalg.norm(out)
-    return [tube('tool', [p, p + d * .03], size * 1.35, zinc, sides=20), tube('tool', [p, p + d * thick], size * 1.15, zinc, sides=6), rod(p - d * .1, p + d * (thick + stud), size * .62, zinc, 12)]
 
 
 def one(name, *pieces):
@@ -354,6 +373,20 @@ def one(name, *pieces):
     return flat[0]
 
 
+# Level engine/transmission coordinate frame (crank along z at x=y=0, rear block face at z=0, tipped by ANGLE at ENGINE)
+ENGINE, ANGLE = V(0, 6.08, -3.75), math.radians(3.1)
+
+
+def seat(p):
+    x, y, z = p
+    return ENGINE + V(x, y * math.cos(ANGLE) + z * math.sin(ANGLE), z * math.cos(ANGLE) - y * math.sin(ANGLE))
+
+
+def unseat(p):
+    x, y, z = V(*p) - ENGINE
+    return V(x, y * math.cos(ANGLE) - z * math.sin(ANGLE), z * math.cos(ANGLE) + y * math.sin(ANGLE))
+
+
 groups, now = {}, ['']
 
 
@@ -361,10 +394,37 @@ def start(name):
     groups[name], now[0] = [], name
 
 
-def put(name, *pieces, twin=False):
+def put(name, *pieces, twin=True, level=False):
     o = one(name, *pieces)
+    if level:
+        for v in o.data.vertices:
+            v.co = at(*seat((v.co.x, v.co.z, -v.co.y)))
     groups[now[0]].extend(both(o) if twin else [o])
     return o
+
+
+def nut(at_, out, size=.1, thick=.13, stud=.12):
+    p, d = V(*at_), V(*out) / np.linalg.norm(out)
+    return [tube('tool', [p, p + d * .03], size * 1.35, zinc, sides=20), tube('tool', [p, p + d * thick], size * 1.15, zinc, sides=6), rod(p - d * .1, p + d * (thick + stud), size * .62, zinc, 12)]
+
+
+def helix(a, b, r, wire, turns, mat):
+    a, b = V(*a), V(*b)
+    d = (b - a) / np.linalg.norm(b - a)
+    s = np.cross(d, V(0, 0, 1))
+    s = s / np.linalg.norm(s)
+    c = np.cross(d, s)
+    return tube('tool', [a + (b - a) * t + r * (s * math.cos(2 * math.pi * turns * t) + c * math.sin(2 * math.pi * turns * t)) for t in np.linspace(0, 1, int(turns * 24))], wire, mat, sides=10, bend=False)
+
+
+def eye(p, r, half, mat, axis=(0, 0, 1)):
+    p, d = V(*p), V(*axis)
+    return [rod(p - d * half, p + d * half, r, mat, 28), rod(p - d * (half + .04), p + d * (half + .04), r * .72, rubber, 24)]
+
+
+def through(p, half, axis=(0, 0, 1), size=.12):
+    p, d = V(*p), V(*axis)
+    return bolt(p - d * half, -d, size, half * 2) + nut(p + d * half, d, size)
 
 
 def pack(path):

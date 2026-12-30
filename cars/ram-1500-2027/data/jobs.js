@@ -1,6 +1,6 @@
 // Jobs for the 2027 Ram 1500 Limited Crew Cab 6'4" 4x4 (3.0L Hurricane HO + 4-Corner Air Suspension + Off-Road Group).
 const bayPower = { area: 'bay', files: ['powertrain'] };
-const underAll = { area: 'bay', files: ['powertrain', 'chassis'] };
+const underAll = { area: 'bay', files: ['frame', 'underbody', 'driveline'] };
 
 export default {
   oilChange: {
@@ -45,7 +45,8 @@ export default {
   },
   brakeFluidCheck: {
     name: 'Brake fluid check (2-year interval)',
-    ...bayPower,
+    area: 'bay',
+    files: ['steering', 'systems'],
     part: 'brakeReservoir',
     parts: [],
     view: { from: [7.5, 16.2, -0.5], at: [3.9, 11.1, -3.0] },
@@ -64,7 +65,7 @@ export default {
   airSuspensionServiceMode: {
     name: '4-Corner Air Suspension Service Mode',
     area: 'cabin',
-    files: ['cabin', 'chassis'],
+    files: ['cabin'],
     part: 'uconnectScreen',
     parts: [],
     view: { from: [-1.5, 13.8, -14.8], at: [0, 11.8, -9.2] },
@@ -75,7 +76,7 @@ export default {
   flatTire: {
     name: 'Flat tire and 20 in full-size spare',
     area: 'trunk',
-    files: ['base', 'chassis', 'cabin'],
+    files: ['base', 'frontCorner', 'rearCorner', 'hitchSpare', 'cabin'],
     sides: true,
     part: 'spareTire',
     parts: [],
@@ -86,7 +87,7 @@ export default {
   tireRotation: {
     name: 'Tire rotation (285/45R22XL)',
     area: 'bay',
-    files: ['base', 'chassis', 'cabin'],
+    files: ['base', 'frontCorner', 'rearCorner', 'hitchSpare', 'cabin'],
     part: 'tireFront',
     parts: [],
     view: { from: [34, 16, 10], at: [4, 4, -18] },
@@ -107,7 +108,7 @@ export default {
   rearAxleFluid: {
     name: '3.92 e-locker rear axle oil',
     area: 'trunk',
-    files: ['powertrain', 'chassis'],
+    files: ['driveline', 'rearCorner', 'hitchSpare'],
     part: 'rearAxle',
     parts: [],
     view: { from: [-6.5, 2.8, -46.5], at: [0, 4.1, -39.0] },
@@ -128,7 +129,7 @@ export default {
   rearBrakeServiceMode: {
     name: 'Rear EPB Brake Service Mode',
     area: 'cabin',
-    files: ['cabin', 'chassis'],
+    files: ['cabin', 'rearCorner'],
     part: 'epbActuator',
     parts: [],
     view: { from: [12.5, 6.0, -35.0], at: [7.0, 4.2, -38.0] },
@@ -169,7 +170,7 @@ export default {
   emergencyRefuel: {
     name: 'Emergency capless refueling (33 gal)',
     area: 'cabin',
-    files: ['cabin', 'body', 'chassis'],
+    files: ['cabin', 'body', 'systems'],
     part: 'emergencyFunnel',
     parts: [],
     view: { from: [16.5, 12.2, -31.8], at: [9.4, 10.6, -31.8] },

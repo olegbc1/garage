@@ -8,8 +8,18 @@ export const areas = {
 
 export const files = {
   base: { name: '22 in Night Edition wheels and tires', area: 'bay', model: 'model/base.glb.txt' },
-  chassis: { name: 'frame, 4-corner air suspension, brakes, skids and spare', area: 'bay', model: 'model/chassis.glb.txt' },
-  powertrain: { name: '3.0L Hurricane HO engine, cooling, dual battery and 4x4 driveline', area: 'bay', model: 'model/powertrain.glb.txt' },
+  frame: { name: 'Ladder frame and steering skid', area: 'bay', model: 'model/frame.glb.txt' },
+  frontCorner: { name: 'Front brakes, hubs and air struts', area: 'bay', model: 'model/front_corner.glb.txt' },
+  rearCorner: { name: 'Rear brakes, hubs and air springs', area: 'trunk', model: 'model/rear_corner.glb.txt' },
+  steering: { name: 'Steering rack and master cylinder', area: 'bay', model: 'model/steering.glb.txt' },
+  underbody: { name: 'Crossmembers and skid plates', area: 'bay', model: 'model/underbody.glb.txt' },
+  bodyMounts: { name: 'Cab and box mounts', area: 'cabin', model: 'model/body_mounts.glb.txt' },
+  hitchSpare: { name: 'Hitch and spare wheel carrier', area: 'trunk', model: 'model/hitch_spare.glb.txt' },
+  systems: { name: 'Fuel system, brake lines and chassis harness', area: 'bay', model: 'model/systems.glb.txt' },
+  transmission: { name: '8HP75 transmission', area: 'bay', model: 'model/transmission.glb.txt' },
+  driveline: { name: 'Axles, driveshafts and transfer case', area: 'bay', model: 'model/driveline.glb.txt' },
+  exhaust: { name: 'Twin turbo downpipes and dual exhaust', area: 'bay', model: 'model/exhaust.glb.txt' },
+  powertrain: { name: '3.0L Hurricane HO engine, cooling and batteries', area: 'bay', model: 'model/engine.glb.txt' },
   cabin: { name: 'dash, Uconnect, glove box, cabin filter and seats', area: 'cabin', model: 'model/cabin.glb.txt' },
   body: { name: 'outer body (Serrano-Green Metallic, Night Edition, 6\'4" box)', area: 'bay', model: 'model/body.glb.txt', shell: true },
 };

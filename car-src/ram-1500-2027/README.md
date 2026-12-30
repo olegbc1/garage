@@ -2,19 +2,23 @@
 
 Configuration modeled: **2027 Ram 1500 Limited Crew Cab 4x4, 6'4" cargo box, 3.0L I6 Hurricane HO Twin Turbo (540 hp, Stop/Start dual 12 V battery), 8HP75 8-speed automatic, 48-11 Active On-Demand 4WD Auto transfer case, 215 mm front axle, 3.92 High-Torque electronic locking rear axle, 4-Corner Active-Level Air Suspension + Off-Road Group (steering gear, transfer case, and fuel tank skid plates, Extra-HD shocks, 20 in full-size spare), Night Edition (Serrano-Green Metallic, body-color bumpers, black grille/badges/tips, 22 x 9.0 in black wheels on 285/45R22XL Falken AT tires), 33-gallon fuel tank, dual-pane panoramic sunroof, power deployable running boards, black power-fold trailer-tow mirrors, tri-fold tonneau cover, Multi-Function Tailgate, and sealed full-LED exterior lighting.**
 
-**No LiDAR scan yet:** outer dimensions are published 2027 Crew Cab 6'4" specifications, and shapes/internal part placements are procedural estimates built in Python with `bpy`. Nothing has been measured on the physical truck yet.
+**No scan or factory CAD:** this is a detailed procedural model, not a dimensionally verified digital twin. It adapts the 2023 Ram DT model for shared geometry and represents the 2027 truck's wheelbase and equipment. Use the model to orient yourself. Verify exact service locations, access, and tightening specifications on the truck and in factory service information.
 
 ## Build the 3D files
 
-From the repository root with Python 3.11 + `bpy`, `numpy`, and `pillow`:
+From the repository root with Python 3.11 + `bpy` 5 and `numpy`:
 
-    python3 car-src/ram-1500-2027/build.py /tmp/ram27 --pictures
-    python3 car-src/ram-1500-2027/chassis.py /tmp/ram27
-    python3 car-src/ram-1500-2027/powertrain.py /tmp/ram27
-    node scripts/put-model.mjs ram-1500-2027 base /tmp/ram27/wheels.glb
-    for f in body chassis powertrain cabin; do
-      node scripts/put-model.mjs ram-1500-2027 $f /tmp/ram27/$f.glb
+    out=/tmp/ram27
+    mkdir -p "$out"
+    for script in build chassis underbody driveline systems powertrain interior; do
+      python3 "car-src/ram-1500-2027/$script.py" "$out" || exit 1
     done
+    node scripts/put-model.mjs ram-1500-2027 base "$out/wheels.glb"
+    for f in body frame front_corner rear_corner steering underbody body_mounts hitch_spare systems transmission driveline exhaust engine cabin; do
+      node scripts/put-model.mjs ram-1500-2027 "$f" "$out/$f.glb" || exit 1
+    done
+
+`chassis.py` builds the corners and steering, `underbody.py` the long-box frame and mounts, `systems.py` the fuel package, hard lines and harness, and `driveline.py` the 8HP75, axle and exhaust assemblies. The engine bay and cab have their own generators. Shared DT geometry was adapted from the [2023 Ram model](../ram-1500-2023/README.md), which is also a reconstruction, not a scan.
 
 ## Sources
 
